@@ -1150,12 +1150,6 @@
         }
       });
     }
-            break;
-          default:
-            reject(new Error('Unknown action: ' + action));
-        }
-      });
-    }
 
     function updatePwaAssets(themeKey) {
       const rootStyle = getComputedStyle(document.documentElement);
@@ -1845,19 +1839,19 @@
 
     window.addEventListener('scroll', syncHeroStuckState, { passive: true });
 
-    let deferredInstallPrompt = null;
     window.addEventListener('beforeinstallprompt', function(e) {
       e.preventDefault();
-      deferredInstallPrompt = e;
+      window._pwaInstallPrompt = e;
       const btn = document.getElementById('mobileInstallNavBtn');
       if (btn) btn.style.display = 'flex';
     });
 
     async function promptInstallApp() {
-      if (deferredInstallPrompt) {
-        deferredInstallPrompt.prompt();
-        await deferredInstallPrompt.userChoice;
-        deferredInstallPrompt = null;
+      const promptEvent = window._pwaInstallPrompt || (typeof deferredInstallPrompt !== 'undefined' ? deferredInstallPrompt : null);
+      if (promptEvent) {
+        promptEvent.prompt();
+        await promptEvent.userChoice;
+        window._pwaInstallPrompt = null;
         return;
       }
       const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
