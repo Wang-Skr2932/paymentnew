@@ -1,0 +1,1954 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#112E36">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="ผ่อนชำระ">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link id="pwaManifestLink" rel="manifest" href="./manifest.json">
+  <link id="appleTouchIconLink" rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <title>ระบบติดตามการผ่อนชำระ</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #F3F6F8;
+      --card-white: #FFFFFF;
+      --ink-main: #1E293B;
+      --ink-sub: #475569;
+      --theme-dark: #112E36;
+      --theme-main: #235764;
+      --theme-accent: #2A9D8F;
+      --theme-soft: #E6F2F0;
+      --theme-border: #C4DDD9;
+      --border-soft: #DCE5E8;
+      --status-done-bg: #DCFCE7;
+      --status-done-text: #15803D;
+      --status-done-border: #86EFAC;
+    }
+
+    /* วันอาทิตย์: โทนแดงทับทิมพาสเทล */
+    html[data-theme="sun"] {
+      --bg-page: #FDF6F6;
+      --theme-dark: #7F1D1D;
+      --theme-main: #B91C1C;
+      --theme-accent: #EF4444;
+      --theme-soft: #FEF2F2;
+      --theme-border: #FECACA;
+      --border-soft: #F1E1E1;
+    }
+
+    /* วันจันทร์: โทนเขียวเข้ม-เขียวมิ้นต์พาสเทล */
+    html[data-theme="mon"] {
+      --bg-page: #F3F6F8;
+      --theme-dark: #112E36;
+      --theme-main: #235764;
+      --theme-accent: #2A9D8F;
+      --theme-soft: #E6F2F0;
+      --theme-border: #C4DDD9;
+      --border-soft: #DCE5E8;
+    }
+
+    /* วันอังคาร: โทนชมพูพาสเทล */
+    html[data-theme="tue"] {
+      --bg-page: #FDF4F8;
+      --theme-dark: #831843;
+      --theme-main: #BE185D;
+      --theme-accent: #EC4899;
+      --theme-soft: #FCE7F3;
+      --theme-border: #FBCFE8;
+      --border-soft: #F2E0E8;
+    }
+
+    /* วันพุธ: โทนเขียวมรกตพาสเทล */
+    html[data-theme="wed"] {
+      --bg-page: #F2FBF5;
+      --theme-dark: #14532D;
+      --theme-main: #15803D;
+      --theme-accent: #22C55E;
+      --theme-soft: #DCFCE7;
+      --theme-border: #BBF7D0;
+      --border-soft: #DCECE2;
+    }
+
+    /* วันพฤหัสบดี: โทนส้มอบอุ่นพาสเทล */
+    html[data-theme="thu"] {
+      --bg-page: #FFFBF2;
+      --theme-dark: #7C2D12;
+      --theme-main: #C2410C;
+      --theme-accent: #F97316;
+      --theme-soft: #FFEDD5;
+      --theme-border: #FED7AA;
+      --border-soft: #F3E5D8;
+    }
+
+    /* วันศุกร์: โทนฟ้าทะเลพาสเทล */
+    html[data-theme="fri"] {
+      --bg-page: #F2F9FD;
+      --theme-dark: #0C4A6E;
+      --theme-main: #0369A1;
+      --theme-accent: #0EA5E9;
+      --theme-soft: #E0F2FE;
+      --theme-border: #BAE6FD;
+      --border-soft: #DCE8F0;
+    }
+
+    /* วันเสาร์: โทนม่วงพาสเทล */
+    html[data-theme="sat"] {
+      --bg-page: #F8F5FE;
+      --theme-dark: #4C1D95;
+      --theme-main: #6D28D9;
+      --theme-accent: #8B5CF6;
+      --theme-soft: #EDE9FE;
+      --theme-border: #DDD6FE;
+      --border-soft: #E5DFF2;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      margin: 0;
+      padding: 0;
+      font-family: 'Sarabun', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--ink-main);
+      font-size: 16px;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.25s ease;
+    }
+
+    .app-shell {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: calc(12px + env(safe-area-inset-top)) 14px calc(44px + env(safe-area-inset-bottom));
+    }
+
+    .pwa-install-bar {
+      background-color: var(--card-white);
+      border: 1px solid var(--theme-border);
+      border-radius: 16px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 2px 8px rgba(17, 46, 54, 0.06);
+    }
+
+    .sticky-header-mask {
+      position: sticky;
+      top: 0;
+      z-index: 1020;
+      background-color: var(--bg-page);
+      padding-top: calc(8px + env(safe-area-inset-top));
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      transition: background-color 0.25s ease;
+    }
+
+    .hero-banner-card {
+      background: linear-gradient(135deg, var(--theme-dark) 0%, var(--theme-main) 58%, var(--theme-accent) 100%);
+      color: #FFFFFF;
+      border-radius: 20px;
+      padding: 16px 20px;
+      box-shadow: 0 6px 18px rgba(17, 46, 54, 0.16);
+      transition: padding 0.2s ease, border-radius 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .sticky-header-mask.is-stuck .hero-banner-card {
+      padding: 11px 16px;
+      border-radius: 16px;
+      box-shadow: 0 8px 20px rgba(17, 46, 54, 0.22);
+    }
+
+    .sticky-header-mask.is-stuck .hero-icon-badge {
+      width: 38px;
+      height: 38px;
+      font-size: 1.05rem;
+      border-radius: 10px;
+    }
+
+    .sticky-header-mask.is-stuck .hero-title {
+      font-size: 1.18rem !important;
+    }
+
+    .hero-icon-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 13px;
+      background-color: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+
+    .hero-theme-strip {
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px solid rgba(255, 255, 255, 0.22);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .day-pill-btn {
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background-color: rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+      border-radius: 9px;
+      padding: 3px 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .day-pill-btn:hover {
+      background-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .day-pill-btn.active {
+      background-color: #FFFFFF;
+      border-color: #FFFFFF;
+      color: var(--theme-dark);
+    }
+
+    .btn-auto-theme {
+      background-color: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      color: #FFFFFF;
+      border-radius: 9px;
+      padding: 3px 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-auto-theme:hover {
+      background-color: rgba(255, 255, 255, 0.32);
+    }
+
+    .btn-hero-add {
+      background-color: #FFFFFF;
+      color: var(--theme-dark);
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      padding: 8px 13px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    .btn-hero-add:hover {
+      background-color: var(--theme-soft);
+      color: var(--theme-dark);
+      transform: translateY(-1px);
+    }
+
+    .summary-group-card {
+      background-color: var(--card-white);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 18px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .stat-tile {
+      border-radius: 14px;
+      padding: 12px 10px;
+      border: 1px solid var(--border-soft);
+      background-color: #F8FAFC;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+      height: 100%;
+    }
+    .stat-tile:hover {
+      transform: translateY(-2px);
+      border-color: var(--theme-main);
+    }
+    .stat-tile-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .stat-tile-num {
+      font-size: 1.25rem;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .tile-debt { background-color: var(--theme-soft); border-color: var(--theme-border); color: var(--theme-dark); }
+    .tile-paid { background-color: #F0FDF4; border-color: #BBF7D0; color: #15803D; }
+    .tile-rem  { background-color: #F4F9F8; border-color: var(--theme-border); color: var(--theme-main); }
+
+    .group-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--ink-main);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .active-item-block {
+      border-radius: 14px;
+      background-color: #F8FAFC;
+      border: 1px solid var(--border-soft);
+      overflow: hidden;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .active-item-block.selected {
+      background-color: #FFFFFF;
+      border-color: var(--theme-main);
+      box-shadow: 0 4px 14px rgba(17, 46, 54, 0.08);
+    }
+
+    .quick-active-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+    .quick-active-row:hover {
+      background-color: var(--theme-soft);
+    }
+    .active-item-block.selected .quick-active-row {
+      background-color: var(--theme-soft);
+      border-bottom: 1px solid var(--theme-border);
+    }
+
+    .inline-subdetail-panel {
+      padding: 14px 13px;
+      background-color: #FFFFFF;
+    }
+
+    .installment-card {
+      background-color: var(--card-white);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+    }
+
+    .installment-title {
+      font-size: 1.14rem;
+      font-weight: 800;
+      color: var(--ink-main);
+      margin: 0;
+      word-break: break-word;
+    }
+
+    .status-pill-active {
+      background-color: var(--theme-soft);
+      color: var(--theme-dark);
+      border: 1px solid var(--theme-border);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .status-pill-done {
+      background-color: var(--status-done-bg);
+      color: var(--status-done-text);
+      border: 1px solid var(--status-done-border);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .sub-note-box {
+      margin-top: 10px;
+      background-color: #F8FAFC;
+      border: 1px solid #CBD5E1;
+      border-radius: 12px;
+      padding: 10px 13px;
+      font-size: 0.92rem;
+      line-height: 1.55;
+      color: var(--ink-sub);
+      white-space: pre-line;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    .pay-channel-box {
+      margin-top: 10px;
+      background-color: var(--theme-soft);
+      border: 1px solid var(--theme-border);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .pay-channel-text {
+      font-size: 0.92rem;
+      line-height: 1.55;
+      color: var(--ink-main);
+      white-space: pre-line;
+      word-break: break-word;
+    }
+
+    .qr-preview-img {
+      width: 96px;
+      height: 96px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid #CBD5E1;
+      background-color: #FFFFFF;
+      cursor: pointer;
+    }
+
+    .qr-large-img {
+      max-width: 100%;
+      max-height: 65vh;
+      border-radius: 14px;
+      border: 1px solid #E2E8F0;
+    }
+
+    .metric-box {
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+      border: 1px solid var(--border-soft);
+    }
+    .metric-total { background-color: #F8FAFC; border-color: #CBD5E1; color: #1E293B; }
+    .metric-paid  { background-color: #F0FDF4; border-color: #BBF7D0; color: #15803D; }
+    .metric-rem   { background-color: var(--theme-soft); border-color: var(--theme-border); color: var(--theme-dark); }
+
+    .metric-caption {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--ink-sub);
+      margin-bottom: 2px;
+    }
+    .metric-amount {
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .progress-track {
+      height: 10px;
+      background-color: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--theme-main), var(--theme-accent));
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .btn-pay-theme {
+      background-color: var(--theme-main);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      padding: 6px 12px;
+    }
+    .btn-pay-theme:hover {
+      background-color: var(--theme-dark);
+      color: #FFFFFF;
+    }
+
+    .btn-edit-item {
+      background-color: #FFFFFF;
+      color: var(--ink-main);
+      border: 1px solid #CBD5E1;
+      border-radius: 10px;
+      font-weight: 700;
+      padding: 6px 10px;
+    }
+    .btn-edit-item:hover {
+      background-color: var(--theme-soft);
+      border-color: var(--theme-border);
+      color: var(--theme-dark);
+    }
+
+    .btn-history-soft {
+      background-color: #F8FAFC;
+      color: var(--ink-main);
+      border: 1px solid #CBD5E1;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 8px 12px;
+    }
+    .btn-history-soft:hover {
+      background-color: var(--theme-soft);
+      border-color: var(--theme-border);
+      color: var(--theme-dark);
+    }
+
+    .history-panel {
+      margin-top: 10px;
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      overflow: hidden;
+      background-color: #FFFFFF;
+    }
+
+    .slip-thumb {
+      width: 36px;
+      height: 36px;
+      object-fit: cover;
+      border-radius: 7px;
+      border: 1px solid #CBD5E1;
+    }
+
+    .modal-content {
+      border: none;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16);
+    }
+    .modal-header {
+      background-color: var(--theme-soft);
+      border-bottom: 1px solid var(--theme-border);
+      color: var(--theme-dark);
+    }
+
+    textarea.form-control {
+      resize: vertical;
+      min-height: 84px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 575.98px) {
+      .app-shell { padding: calc(8px + env(safe-area-inset-top)) 10px calc(36px + env(safe-area-inset-bottom)); }
+      .hero-banner-card { padding: 14px 15px; border-radius: 16px; }
+      .hero-title { font-size: 1.18rem !important; }
+      .stat-tile-num { font-size: 1.02rem !important; }
+      .metric-amount { font-size: 0.88rem !important; }
+      .installment-title { font-size: 1.04rem; }
+      .sub-note-box { font-size: 0.88rem; padding: 9px 11px; }
+      .qr-preview-img { width: 80px; height: 80px; }
+      .table th, .table td { font-size: 0.8rem; padding: 6px 4px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="pwaInstallBar" class="pwa-install-bar d-none">
+      <div class="small fw-bold" style="color: var(--theme-dark);">
+        <i class="fa-solid fa-mobile-screen-button me-1"></i>
+        <span id="pwaInstallText">ติดตั้งแอปลงหน้าจอมือถือเพื่อเปิดใช้งานเต็มจอ</span>
+      </div>
+      <div class="d-flex gap-1 flex-shrink-0">
+        <button type="button" class="btn btn-sm btn-pay-theme py-1 px-2" style="font-size: 0.78rem;" id="pwaInstallBtn" onclick="triggerPwaInstall()">
+          ติดตั้งแอป
+        </button>
+        <button type="button" class="btn btn-sm bg-white py-1 px-2" style="border: 1px solid #CBD5E1; border-radius: 8px; font-size: 0.78rem;" onclick="dismissPwaBar()">
+          ปิด
+        </button>
+      </div>
+    </div>
+
+    <div class="sticky-header-mask" id="stickyHeaderMask">
+      <div class="hero-banner-card" id="heroBannerCard">
+        <div class="d-flex justify-content-between align-items-center gap-2">
+          <div class="d-flex align-items-center gap-3">
+            <div class="hero-icon-badge">
+              <i class="fa-solid fa-wallet"></i>
+            </div>
+            <h2 class="hero-title mb-0 fw-bold" style="font-size: 1.38rem;">ระบบติดตามการผ่อนชำระ</h2>
+          </div>
+          <button class="btn btn-sm btn-hero-add flex-shrink-0" data-bs-toggle="modal" data-bs-target="#addModal">
+            <i class="fa-solid fa-plus me-1"></i> เพิ่มรายการ
+          </button>
+        </div>
+
+        <div class="hero-theme-strip">
+          <div class="d-flex flex-wrap align-items-center gap-1" id="dayThemeButtons">
+            <button type="button" class="day-pill-btn" data-theme-day="sun" onclick="selectManualTheme('sun')">อา.</button>
+            <button type="button" class="day-pill-btn" data-theme-day="mon" onclick="selectManualTheme('mon')">จ.</button>
+            <button type="button" class="day-pill-btn" data-theme-day="tue" onclick="selectManualTheme('tue')">อ.</button>
+            <button type="button" class="day-pill-btn" data-theme-day="wed" onclick="selectManualTheme('wed')">พ.</button>
+            <button type="button" class="day-pill-btn" data-theme-day="thu" onclick="selectManualTheme('thu')">พฤ.</button>
+            <button type="button" class="day-pill-btn" data-theme-day="fri" onclick="selectManualTheme('fri')">ศ.</button>
+            <button type="button" class="day-pill-btn" data-theme-day="sat" onclick="selectManualTheme('sat')">ส.</button>
+          </div>
+          <button type="button" class="btn-auto-theme" id="autoThemeBtn" onclick="enableAutoDayTheme()">
+            <i class="fa-solid fa-wand-magic-sparkles me-1"></i>
+            <span id="themeModeStatus">ออโต้ตามวัน</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="summary-group-card">
+      <div class="row g-2 g-md-3">
+        <div class="col-4">
+          <div class="stat-tile tile-debt" onclick="filterDashboard('all')" title="คลิกเพื่อดูรายการทั้งหมด">
+            <div class="stat-tile-label">
+              <span>หนี้ทั้งหมด</span>
+              <i class="fa-solid fa-magnifying-glass" style="font-size: 0.7rem;"></i>
+            </div>
+            <div class="stat-tile-num" id="sum-total">0 ฿</div>
+          </div>
+        </div>
+        <div class="col-4">
+          <div class="stat-tile tile-paid" onclick="filterDashboard('paid')" title="คลิกเพื่อดูเฉพาะรายการที่จ่ายแล้ว">
+            <div class="stat-tile-label">
+              <span>จ่ายไปแล้ว</span>
+              <i class="fa-solid fa-magnifying-glass" style="font-size: 0.7rem;"></i>
+            </div>
+            <div class="stat-tile-num" id="sum-paid">0 ฿</div>
+          </div>
+        </div>
+        <div class="col-4">
+          <div class="stat-tile tile-rem" onclick="filterDashboard('remaining')" title="คลิกเพื่อดูเฉพาะรายการที่ค้างชำระ">
+            <div class="stat-tile-label">
+              <span>คงเหลือรวม</span>
+              <i class="fa-solid fa-magnifying-glass" style="font-size: 0.7rem;"></i>
+            </div>
+            <div class="stat-tile-num" id="sum-remaining">0.00 ฿</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="filter-banner" class="py-2 px-3 mb-3 d-none justify-content-between align-items-center" style="background-color: var(--theme-soft); border: 1px solid var(--theme-border); border-radius: 12px; color: var(--theme-dark);">
+      <span id="filter-text" class="small fw-bold">กำลังแสดงผลการกรอง</span>
+      <button class="btn btn-sm py-0 px-2 fw-bold bg-white" style="border: 1px solid var(--theme-border); border-radius: 8px; color: var(--theme-dark);" onclick="filterDashboard('all')">แสดงทั้งหมด</button>
+    </div>
+
+    <!-- รายการที่กำลังผ่อนพร้อมยอดคงเหลือ และกางข้อมูลย่อยใต้รายการที่คลิกทันที -->
+    <div id="active-frontpage-summary" class="summary-group-card py-3 px-3 mb-3">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="fw-bold" style="color: var(--theme-dark); font-size: 1.02rem;">
+          <i class="fa-solid fa-clock-rotate-left me-1"></i> รายการที่กำลังผ่อนและยอดคงเหลือ
+        </span>
+        <span class="status-pill-active" id="active-frontpage-count">0 รายการ</span>
+      </div>
+      <div id="active-frontpage-list" class="d-flex flex-column gap-2">
+        <div class="text-center py-2 text-muted small">กำลังโหลดข้อมูล...</div>
+      </div>
+    </div>
+
+    <div class="group-title" id="completed-section-title" style="color: #15803D;">
+      <span><i class="fa-solid fa-circle-check me-2"></i>รายการที่ชำระครบแล้ว</span>
+      <button class="btn btn-sm bg-white fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseCompletedItems" aria-expanded="false" aria-controls="collapseCompletedItems" id="toggleCompletedBtn" style="border: 1px solid #CBD5E1; border-radius: 10px; color: var(--ink-main); font-size: 0.82rem;">
+        <i class="fa-solid fa-eye me-1"></i> แสดง
+      </button>
+    </div>
+
+    <div class="collapse" id="collapseCompletedItems">
+      <div id="completed-items-container">
+        <div class="installment-card text-center py-4 text-muted">กำลังโหลดข้อมูล...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal เพิ่มรายการใหม่ -->
+  <div class="modal fade" id="addModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold">เพิ่มรายการผ่อนชำระ</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="addForm">
+            <div class="mb-3">
+              <label class="form-label fw-semibold">ชื่อรายการ</label>
+              <input type="text" class="form-control" id="name" placeholder="เช่น ชูเกียรติลิสซิ่ง (โฉนด), ที่ดินสวนทุเรียน" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">ยอดเงินรวม (บาท)</label>
+              <input type="number" step="any" class="form-control" id="total" placeholder="0.00" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">จำนวนงวดทั้งหมด (เดือน)</label>
+              <input type="number" class="form-control" id="totalMonths" placeholder="10" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">ช่องทางชำระเงิน / เลขบัญชี (ตัวเลือก)</label>
+              <textarea class="form-control" id="addPaymentInfo" rows="2" placeholder="เช่น ธ.กสิกรไทย 123-4-56789-0 ชื่อบัญชี... หรือ PromptPay..."></textarea>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">รูปคิวอาร์โค้ดสำหรับชำระเงิน (ตัวเลือก)</label>
+              <input type="file" class="form-control" id="addQrFile" accept="image/*">
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">หมายเหตุหลัก (พิมพ์ข้อความยาวได้)</label>
+              <textarea class="form-control" id="note" rows="3" placeholder="ระบุรายละเอียดเพิ่มเติม เงื่อนไข หรือบันทึกยาวๆ ได้เลย..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-pay-theme w-100 py-2">บันทึกรายการ</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal แก้ไขข้อมูลหลักของรายการ -->
+  <div class="modal fade" id="editItemModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold">แก้ไขรายการผ่อนชำระ</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="editItemForm">
+            <input type="hidden" id="editItemRowId">
+            <input type="hidden" id="editItemExistingQrUrl">
+            <div class="mb-3">
+              <label class="form-label fw-semibold">ชื่อรายการ</label>
+              <input type="text" class="form-control" id="editItemName" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">ยอดเงินรวม (บาท)</label>
+              <input type="number" step="any" class="form-control" id="editItemTotal" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">จำนวนงวดทั้งหมด (เดือน)</label>
+              <input type="number" class="form-control" id="editItemTotalMonths" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">ช่องทางชำระเงิน / เลขบัญชี</label>
+              <textarea class="form-control" id="editItemPaymentInfo" rows="2" placeholder="เช่น ธ.กรุงไทย / พร้อมเพย์ / เลขบัญชี..."></textarea>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">รูปคิวอาร์โค้ดสำหรับชำระเงิน</label>
+              <input type="file" class="form-control" id="editItemQrFile" accept="image/*">
+              <div id="editItemCurrentQrPreview" class="mt-2 d-none align-items-center gap-2">
+                <img id="editItemCurrentQrImg" src="" class="qr-preview-img" alt="QR เดิม">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="editItemRemoveQr">
+                  <label class="form-check-label small text-danger fw-semibold" for="editItemRemoveQr">ลบรูปคิวอาร์โค้ดเดิม</label>
+                </div>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">หมายเหตุหลัก (พิมพ์ข้อความยาวได้)</label>
+              <textarea class="form-control" id="editItemNote" rows="3" placeholder="ระบุรายละเอียดเพิ่มเติมได้ยาวเต็มที่..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-pay-theme w-100 py-2">บันทึกการแก้ไขรายการ</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal ดูคิวอาร์โค้ดขนาดใหญ่ + ปุ่มดาวน์โหลด -->
+  <div class="modal fade" id="qrViewModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold" id="qrViewTitle">คิวอาร์โค้ดสำหรับชำระเงิน</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body text-center">
+          <img id="qrViewImg" src="" class="qr-large-img mb-3" alt="QR Code">
+          <div id="qrViewCaption" class="text-start small p-2 mb-3 rounded" style="background-color: #F8FAFC; border: 1px solid #CBD5E1; white-space: pre-line;"></div>
+          <div class="d-grid gap-2">
+            <button type="button" class="btn btn-pay-theme py-2" id="qrDownloadBtn" onclick="downloadCurrentQrCode()">
+              <i class="fa-solid fa-download me-1"></i> ดาวน์โหลดรูปคิวอาร์โค้ดลงเครื่อง
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal จ่ายค่างวดแต่ละเดือน -->
+  <div class="modal fade" id="payModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold" id="payModalTitle">บันทึกชำระค่างวด</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="payForm">
+            <input type="hidden" id="payRowId">
+            <div class="mb-3">
+              <label class="form-label fw-semibold">จำนวนเงินงวดนี้ (บาท)</label>
+              <input type="number" step="any" class="form-control" id="payAmount" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">วันที่จ่าย</label>
+              <input type="date" class="form-control" id="payDate" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">หมายเหตุสำหรับงวดนี้</label>
+              <input type="text" class="form-control" id="payNote" placeholder="เช่น โอนผ่าน KBank">
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">แนบรูปสลิปโอนเงิน</label>
+              <input type="file" class="form-control" id="slipFile" accept="image/*">
+            </div>
+            <button type="submit" class="btn btn-success w-100 py-2 fw-bold" style="border-radius: 10px;">ยืนยันการชำระเงิน</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal แก้ไขข้อมูลประวัติการจ่าย -->
+  <div class="modal fade" id="editPayModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold" id="editPayModalTitle">แก้ไขประวัติการชำระ</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="editPayForm">
+            <input type="hidden" id="editRowId">
+            <input type="hidden" id="editMonthIndex">
+            <div class="mb-3">
+              <label class="form-label fw-semibold">จำนวนเงินที่จ่าย (บาท)</label>
+              <input type="number" step="any" class="form-control" id="editPayAmount" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">วันที่จ่าย</label>
+              <input type="date" class="form-control" id="editPayDate" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">หมายเหตุสำหรับงวดนี้</label>
+              <input type="text" class="form-control" id="editPayNote">
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">เปลี่ยนรูปสลิปใหม่ (ตัวเลือก)</label>
+              <input type="file" class="form-control" id="editSlipFile" accept="image/*">
+            </div>
+            <button type="submit" class="btn btn-pay-theme w-100 py-2">บันทึกการแก้ไข</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    let globalData = null;
+    let currentFilter = 'all';
+    let selectedActiveRowId = null;
+    let activeQrState = { url: '', itemName: '' };
+    let deferredInstallPrompt = null;
+
+    const THEME_STORAGE_KEY = 'installment_daily_theme_pref_v1';
+    const DAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+    const DAY_THAI_NAMES = {
+      sun: 'วันอาทิตย์',
+      mon: 'วันจันทร์',
+      tue: 'วันอังคาร',
+      wed: 'วันพุธ',
+      thu: 'วันพฤหัสบดี',
+      fri: 'วันศุกร์',
+      sat: 'วันเสาร์'
+    };
+
+    function syncHeroStuckState() {
+      const mask = document.getElementById('stickyHeaderMask');
+      if (!mask) return;
+      mask.classList.toggle('is-stuck', window.scrollY > 12);
+    }
+
+    function getTodayThemeKey() {
+      return DAY_KEYS[new Date().getDay()];
+    }
+
+    function syncThemeColorAndButtons(themeKey, isAuto) {
+      const rootStyle = getComputedStyle(document.documentElement);
+      const darkHex = rootStyle.getPropertyValue('--theme-dark').trim() || '#112E36';
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) {
+        metaTheme.setAttribute('content', darkHex);
+      }
+
+      document.querySelectorAll('[data-theme-day]').forEach(function(btn) {
+        const isCurrent = btn.getAttribute('data-theme-day') === themeKey;
+        btn.classList.toggle('active', isCurrent);
+      });
+
+      const statusLabel = document.getElementById('themeModeStatus');
+      if (statusLabel) {
+        statusLabel.innerText = isAuto
+          ? 'ออโต้ (' + DAY_THAI_NAMES[themeKey] + ')'
+          : 'เลือกเอง (' + DAY_THAI_NAMES[themeKey] + ')';
+      }
+    }
+
+    function applyThemeByKey(themeKey, isAuto) {
+      const validKey = DAY_THAI_NAMES[themeKey] ? themeKey : getTodayThemeKey();
+      document.documentElement.setAttribute('data-theme', validKey);
+      syncThemeColorAndButtons(validKey, Boolean(isAuto));
+      updatePwaAssets(validKey);
+    }
+
+    function selectManualTheme(themeKey) {
+      if (!DAY_THAI_NAMES[themeKey]) return;
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify({ mode: 'manual', theme: themeKey }));
+      } catch (e) {}
+      applyThemeByKey(themeKey, false);
+    }
+
+    function enableAutoDayTheme() {
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify({ mode: 'auto', theme: null }));
+      } catch (e) {}
+      applyThemeByKey(getTodayThemeKey(), true);
+    }
+
+    function initThemePreference() {
+      let pref = null;
+      try {
+        pref = JSON.parse(localStorage.getItem(THEME_STORAGE_KEY) || 'null');
+      } catch (e) {
+        pref = null;
+      }
+
+      if (pref && pref.mode === 'manual' && DAY_THAI_NAMES[pref.theme]) {
+        applyThemeByKey(pref.theme, false);
+      } else {
+        applyThemeByKey(getTodayThemeKey(), true);
+      }
+    }
+
+    function parseMoneyValue(v) {
+      if (typeof v === 'number') return isFinite(v) ? v : 0;
+      const cleaned = String(v || '').replace(/[^0-9.-]+/g, '');
+      const n = parseFloat(cleaned);
+      return isFinite(n) ? n : 0;
+    }
+
+    function normalizeDashboardPayload(raw) {
+      const d = raw || {};
+      const activeItems = Array.isArray(d.activeItems) ? d.activeItems.map(function(item) {
+        const total = parseMoneyValue(item.total);
+        const history = Array.isArray(item.paymentHistory) ? item.paymentHistory : [];
+        let running = total;
+        const enrichedHistory = history.map(function(h) {
+          const amt = parseMoneyValue(h.amount);
+          running -= amt;
+          return Object.assign({}, h, {
+            amount: amt,
+            balanceAfter: running > 0 ? running : 0
+          });
+        });
+        const paidAmount = enrichedHistory.reduce(function(s, h) { return s + parseMoneyValue(h.amount); }, 0);
+        const remainingAmount = total - paidAmount;
+        return Object.assign({}, item, {
+          total: total,
+          totalMonths: Math.max(1, parseInt(item.totalMonths, 10) || 1),
+          paidMonths: parseInt(item.paidMonths, 10) || 0,
+          paidAmount: paidAmount,
+          remainingAmount: remainingAmount,
+          paymentHistory: enrichedHistory
+        });
+      }) : [];
+
+      const completedItems = Array.isArray(d.completedItems) ? d.completedItems.map(function(item) {
+        const total = parseMoneyValue(item.total);
+        const history = Array.isArray(item.paymentHistory) ? item.paymentHistory : [];
+        const paidAmount = history.reduce(function(s, h) { return s + parseMoneyValue(h.amount); }, 0);
+        return Object.assign({}, item, {
+          total: total,
+          totalMonths: Math.max(1, parseInt(item.totalMonths, 10) || 1),
+          paidMonths: parseInt(item.paidMonths, 10) || 0,
+          paidAmount: paidAmount,
+          remainingAmount: Math.max(0, total - paidAmount),
+          paymentHistory: history
+        });
+      }) : [];
+
+      const s = d.summary || {};
+      const computedTotal = activeItems.concat(completedItems).reduce(function(sum, it) { return sum + it.total; }, 0);
+      const computedPaid = activeItems.concat(completedItems).reduce(function(sum, it) { return sum + it.paidAmount; }, 0);
+      const computedRem = activeItems.concat(completedItems).reduce(function(sum, it) { return sum + it.remainingAmount; }, 0);
+
+      return {
+        summary: {
+          totalDebt: parseMoneyValue(s.totalDebt) || computedTotal,
+          paidTotal: parseMoneyValue(s.paidTotal) || computedPaid,
+          remainingTotal: (s.remainingTotal !== undefined && s.remainingTotal !== null && !isNaN(parseFloat(String(s.remainingTotal).replace(/[^0-9.-]+/g, ''))))
+            ? parseMoneyValue(s.remainingTotal)
+            : computedRem
+        },
+        activeItems: activeItems,
+        completedItems: completedItems
+      };
+    }
+
+    const GAS_URL_STORAGE_KEY = 'INSTALLMENT_GAS_WEBAPP_URL';
+
+    function isInsideAppsScript() {
+      return typeof google !== 'undefined' && google.script && google.script.run;
+    }
+
+    function getGasUrl() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const fromQuery = params.get('gas');
+        if (fromQuery && /^https:\/\/script\.google\.com\//i.test(fromQuery.trim())) {
+          localStorage.setItem(GAS_URL_STORAGE_KEY, fromQuery.trim());
+          return fromQuery.trim();
+        }
+        return (localStorage.getItem(GAS_URL_STORAGE_KEY) || '').trim();
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function setGasUrl(url) {
+      try {
+        localStorage.setItem(GAS_URL_STORAGE_KEY, (url || '').trim());
+      } catch (e) {}
+    }
+
+    function openGasSettingsModal() {
+      const input = document.getElementById('gasUrlInput');
+      if (input) input.value = getGasUrl();
+      const statusEl = document.getElementById('gasConnStatus');
+      if (statusEl) statusEl.innerHTML = '';
+      const modalEl = document.getElementById('gasSettingsModal');
+      if (modalEl && typeof bootstrap !== 'undefined') {
+        bootstrap.Modal.getOrCreateInstance(modalEl).show();
+      }
+    }
+
+    async function saveAndTestGasUrl() {
+      const input = document.getElementById('gasUrlInput');
+      const statusEl = document.getElementById('gasConnStatus');
+      const url = (input ? input.value : '').trim();
+      if (!url || !/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/i.test(url)) {
+        if (statusEl) {
+          statusEl.innerHTML = '<div class="alert alert-warning py-2 mb-0 small">กรุณากรอก URL ของ Google Apps Script Web App ที่ลงท้ายด้วย <code>/exec</code></div>';
+        }
+        return;
+      }
+      if (statusEl) {
+        statusEl.innerHTML = '<div class="text-muted small"><i class="fas fa-spinner fa-spin me-1"></i> กำลังทดสอบการเชื่อมต่อ...</div>';
+      }
+      try {
+        const res = await fetch(url + (url.includes('?') ? '&' : '?') + 'api=dashboard', { method: 'GET' });
+        const json = await res.json();
+        if (!json || !json.ok) throw new Error((json && json.error) || 'ไม่สามารถอ่านข้อมูลได้');
+        setGasUrl(url);
+        if (statusEl) {
+          statusEl.innerHTML = '<div class="alert alert-success py-2 mb-0 small"><i class="fas fa-check-circle me-1"></i> เชื่อมต่อสำเร็จ! กำลังโหลดข้อมูล...</div>';
+        }
+        setTimeout(() => {
+          const modalEl = document.getElementById('gasSettingsModal');
+          if (modalEl && typeof bootstrap !== 'undefined') {
+            bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+          }
+          if (typeof loadData === 'function') loadData(true);
+        }, 600);
+      } catch (err) {
+        if (statusEl) {
+          statusEl.innerHTML = '<div class="alert alert-danger py-2 mb-0 small"><i class="fas fa-exclamation-triangle me-1"></i> เชื่อมต่อไม่สำเร็จ: ' + (err.message || err) + '</div>';
+        }
+      }
+    }
+
+    function callAppsScript(action, payload) {
+      return new Promise(async function(resolve, reject) {
+        const p = payload || {};
+        if (isInsideAppsScript()) {
+          const runner = google.script.run
+            .withSuccessHandler(resolve)
+            .withFailureHandler(function(err) {
+              console.error('Apps Script Error (' + action + '):', err);
+              reject(err);
+            });
+
+          switch (action) {
+            case 'getDashboardData':
+              runner.getDashboardData();
+              break;
+            case 'addInstallment':
+              runner.addInstallment(p);
+              break;
+            case 'updateInstallmentItem':
+              runner.updateInstallmentItem(p.rowId, p.name, p.total, p.totalMonths, p.note);
+              break;
+            case 'saveInstallmentPaymentChannel':
+              runner.saveInstallmentPaymentChannel(p.rowId, p.paymentInfo, p.qrBase64, p.qrMimeType, p.qrFileName, p.itemName, p.removeQr);
+              break;
+            case 'payInstallmentCustom':
+              runner.payInstallmentCustom(p.rowId, p.amount, p.payDate, p.payNote, p.base64Data, p.mimeType, p.fileName);
+              break;
+            case 'updatePaymentRecord':
+              runner.updatePaymentRecord(p.rowId, p.monthIndex, p.newAmount, p.newDate, p.newNote, p.base64Data, p.mimeType, p.fileName);
+              break;
+            case 'deletePaymentRecord':
+              runner.deletePaymentRecord(p.rowId, p.monthIndex);
+              break;
+            case 'deleteInstallment':
+              runner.deleteInstallment(p.rowId);
+              break;
+            default:
+              reject(new Error('Unknown action: ' + action));
+          }
+          return;
+        }
+
+        // GitHub Pages / External PWA mode via Google Apps Script Web App API
+        const gasUrl = getGasUrl();
+        if (!gasUrl) {
+          openGasSettingsModal();
+          reject(new Error('กรุณาตั้งค่า Google Apps Script Web App URL ก่อนใช้งาน'));
+          return;
+        }
+
+        try {
+          if (action === 'getDashboardData') {
+            const sep = gasUrl.includes('?') ? '&' : '?';
+            const res = await fetch(gasUrl + sep + 'api=dashboard', { method: 'GET' });
+            const json = await res.json();
+            if (!json || !json.ok) throw new Error((json && json.error) || 'API Error');
+            resolve(json.data);
+          } else {
+            const res = await fetch(gasUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ action: action, payload: p })
+            });
+            const json = await res.json();
+            if (!json || !json.ok) throw new Error((json && json.error) || 'API Error');
+            resolve(json.result);
+          }
+        } catch (err) {
+          console.error('GAS Fetch Error (' + action + '):', err);
+          reject(err);
+        }
+      });
+    }
+            break;
+          default:
+            reject(new Error('Unknown action: ' + action));
+        }
+      });
+    }
+
+    function updatePwaAssets(themeKey) {
+      const rootStyle = getComputedStyle(document.documentElement);
+      const darkHex = encodeURIComponent(rootStyle.getPropertyValue('--theme-dark').trim() || '#112E36');
+      const accentHex = encodeURIComponent(rootStyle.getPropertyValue('--theme-accent').trim() || '#2A9D8F');
+      const softHex = encodeURIComponent(rootStyle.getPropertyValue('--theme-soft').trim() || '#E6F2F0');
+
+      const svgIcon =
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">' +
+          '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
+            '<stop offset="0%" stop-color="' + darkHex + '"/><stop offset="100%" stop-color="' + accentHex + '"/>' +
+          '</linearGradient></defs>' +
+          '<rect width="192" height="192" rx="42" fill="url(#g)"/>' +
+          '<rect x="34" y="54" width="124" height="88" rx="16" fill="' + softHex + '"/>' +
+          '<rect x="34" y="76" width="124" height="16" fill="' + darkHex + '"/>' +
+          '<circle cx="132" cy="116" r="10" fill="' + accentHex + '"/>' +
+        '</svg>';
+
+      const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+      const appleIconEl = document.getElementById('appleTouchIconLink');
+      if (appleIconEl) appleIconEl.href = iconUrl;
+
+      const manifestLinkEl = document.getElementById('pwaManifestLink');
+      if (manifestLinkEl) {
+        const bgHex = rootStyle.getPropertyValue('--bg-page').trim() || '#F3F6F8';
+        const themeHex = rootStyle.getPropertyValue('--theme-dark').trim() || '#112E36';
+        const manifestBlob = new Blob([JSON.stringify({
+          name: 'ระบบติดตามการผ่อนชำระ',
+          short_name: 'ผ่อนชำระ',
+          display: 'standalone',
+          background_color: bgHex,
+          theme_color: themeHex,
+          icons: [
+            { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+            { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+          ]
+        })], { type: 'application/json' });
+        if (manifestLinkEl.dataset.blobUrl) {
+          URL.revokeObjectURL(manifestLinkEl.dataset.blobUrl);
+        }
+        const blobUrl = URL.createObjectURL(manifestBlob);
+        manifestLinkEl.dataset.blobUrl = blobUrl;
+        manifestLinkEl.href = blobUrl;
+      }
+    }
+
+    function setupPwa() {
+      updatePwaAssets(document.documentElement.getAttribute('data-theme') || getTodayThemeKey());
+
+      if ('serviceWorker' in navigator) {
+        const swCode = `
+          self.addEventListener('install', function(event) { self.skipWaiting(); });
+          self.addEventListener('activate', function(event) { event.waitUntil(self.clients.claim()); });
+          self.addEventListener('fetch', function(event) {
+            if (event.request.method !== 'GET') return;
+            event.respondWith(
+              fetch(event.request).catch(function() { return caches.match(event.request); })
+            );
+          });
+        `;
+        const swBlob = new Blob([swCode], { type: 'application/javascript' });
+        const swUrl = URL.createObjectURL(swBlob);
+        navigator.serviceWorker.register(swUrl).catch(function() {});
+      }
+
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      const isIos = /iphone|ipad|ipod/i.test(window.navigator.userAgent || '');
+      if (!isStandalone && isIos) {
+        const bar = document.getElementById('pwaInstallBar');
+        const txt = document.getElementById('pwaInstallText');
+        const btn = document.getElementById('pwaInstallBtn');
+        if (bar && txt && btn) {
+          txt.innerText = 'บน iPhone/iPad: แตะปุ่มแชร์ แล้วเลือก "เพิ่มไปยังหน้าจอโฮม"';
+          btn.classList.add('d-none');
+          bar.classList.remove('d-none');
+        }
+      }
+    }
+
+    window.addEventListener('beforeinstallprompt', function(e) {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const bar = document.getElementById('pwaInstallBar');
+      const btn = document.getElementById('pwaInstallBtn');
+      if (bar && btn) {
+        btn.classList.remove('d-none');
+        bar.classList.remove('d-none');
+      }
+    });
+
+    function triggerPwaInstall() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      deferredInstallPrompt.userChoice.then(function() {
+        deferredInstallPrompt = null;
+        dismissPwaBar();
+      });
+    }
+
+    function dismissPwaBar() {
+      const bar = document.getElementById('pwaInstallBar');
+      if (bar) bar.classList.add('d-none');
+    }
+
+    function syncCollapseButton(btnId, isShown) {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      if (isShown) {
+        btn.innerHTML = '<i class="fa-solid fa-eye-slash me-1"></i> ซ่อน';
+      } else {
+        btn.innerHTML = '<i class="fa-solid fa-eye me-1"></i> แสดง';
+      }
+    }
+
+    function escapeAttr(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/'/g, '&#39;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/\r?\n/g, '&#10;');
+    }
+
+    function escapeHtmlText(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function copyPaymentInfo(text) {
+      const clean = String(text || '').trim();
+      if (!clean) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(clean).then(function() {
+          alert('คัดลอกข้อมูลบัญชีแล้วครับ');
+        }).catch(function() {
+          prompt('คัดลอกข้อมูลบัญชี:', clean);
+        });
+      } else {
+        prompt('คัดลอกข้อมูลบัญชี:', clean);
+      }
+    }
+
+    function openQrModal(itemName, qrUrl, paymentInfo) {
+      activeQrState = { url: qrUrl || '', itemName: itemName || 'QR_Code' };
+      document.getElementById('qrViewTitle').innerText = 'คิวอาร์โค้ดชำระเงิน: ' + itemName;
+      document.getElementById('qrViewImg').src = qrUrl;
+      const capEl = document.getElementById('qrViewCaption');
+      if (paymentInfo && paymentInfo.trim()) {
+        capEl.classList.remove('d-none');
+        capEl.innerText = paymentInfo.trim();
+      } else {
+        capEl.classList.add('d-none');
+        capEl.innerText = '';
+      }
+      new bootstrap.Modal(document.getElementById('qrViewModal')).show();
+    }
+
+    function downloadCurrentQrCode() {
+      const url = activeQrState.url;
+      if (!url) return;
+
+      const safeBaseName = String(activeQrState.itemName || 'QR_Code')
+        .replace(/[\\/:*?"<>|]+/g, '_')
+        .trim() || 'QR_Code';
+      const fileName = 'QR_' + safeBaseName + '.png';
+
+      fetch(url)
+        .then(function(response) {
+          if (!response.ok) throw new Error('Network response was not ok');
+          return response.blob();
+        })
+        .then(function(blob) {
+          const blobUrl = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = blobUrl;
+          link.download = fileName;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          setTimeout(function() { URL.revokeObjectURL(blobUrl); }, 1500);
+        })
+        .catch(function() {
+          const fallbackLink = document.createElement('a');
+          fallbackLink.href = url;
+          fallbackLink.download = fileName;
+          fallbackLink.target = '_blank';
+          fallbackLink.rel = 'noopener noreferrer';
+          document.body.appendChild(fallbackLink);
+          fallbackLink.click();
+          document.body.removeChild(fallbackLink);
+        });
+    }
+
+    function loadData(resetSelection = false) {
+      if (resetSelection) {
+        selectedActiveRowId = null;
+      }
+      callAppsScript('getDashboardData', {}).then(function(data) {
+        globalData = normalizeDashboardPayload(data);
+        renderDashboard();
+      }).catch(function(err) {
+        document.getElementById('active-frontpage-list').innerHTML =
+          '<div class="text-center py-2 text-danger small">โหลดข้อมูลไม่สำเร็จ: ' + escapeHtmlText(err && err.message ? err.message : String(err)) + '</div>';
+      });
+    }
+
+    function filterDashboard(type) {
+      currentFilter = type;
+      selectedActiveRowId = null;
+      const banner = document.getElementById('filter-banner');
+      const filterText = document.getElementById('filter-text');
+
+      if (type === 'all') {
+        banner.classList.add('d-none');
+      } else {
+        banner.classList.remove('d-none');
+        if (type === 'paid') filterText.innerText = 'กำลังแสดงเฉพาะรายการที่มีการจ่ายเงินแล้ว';
+        if (type === 'remaining') filterText.innerText = 'กำลังแสดงเฉพาะรายการที่มียอดค้างชำระ';
+      }
+      renderDashboard();
+    }
+
+    function selectActiveItem(rowId) {
+      const targetId = String(rowId);
+      if (String(selectedActiveRowId) === targetId) {
+        selectedActiveRowId = null;
+      } else {
+        selectedActiveRowId = targetId;
+      }
+      renderDashboard();
+    }
+
+    function buildPaymentChannelBoxHtml(item) {
+      const hasInfo = Boolean(item.paymentInfo && String(item.paymentInfo).trim());
+      const hasQr = Boolean(item.qrUrl && String(item.qrUrl).trim());
+      if (!hasInfo && !hasQr) return '';
+
+      const infoBlock = hasInfo
+        ? `<div class="pay-channel-text">${escapeHtmlText(item.paymentInfo)}</div>
+           <button type="button" class="btn btn-sm bg-white mt-2 fw-bold" style="border: 1px solid #CBD5E1; border-radius: 8px; color: var(--ink-main); font-size: 0.78rem;" onclick="copyPaymentInfo('${escapeAttr(item.paymentInfo)}')">
+             <i class="fa-regular fa-copy me-1"></i> คัดลอกเลขบัญชี
+           </button>`
+        : `<div class="small text-muted">ไม่ได้ระบุเลขบัญชี</div>`;
+
+      const qrBlock = hasQr
+        ? `<div class="text-center flex-shrink-0">
+             <img src="${escapeAttr(item.qrUrl)}" class="qr-preview-img" alt="QR Code" onclick="openQrModal('${escapeAttr(item.name)}', '${escapeAttr(item.qrUrl)}', '${escapeAttr(item.paymentInfo || '')}')">
+             <div class="small text-muted mt-1" style="font-size: 0.72rem;">แตะเพื่อขยาย</div>
+           </div>`
+        : '';
+
+      return `
+        <div class="pay-channel-box mt-2">
+          <div class="small fw-bold mb-1" style="color: var(--theme-dark);">
+            <i class="fa-solid fa-qrcode me-1"></i> ช่องทางชำระเงิน / คิวอาร์โค้ด
+          </div>
+          <div class="d-flex justify-content-between align-items-start gap-3">
+            <div class="flex-grow-1">${infoBlock}</div>
+            ${qrBlock}
+          </div>
+        </div>
+      `;
+    }
+
+    function buildInlineItemDetailHtml(item) {
+      const progressPercent = (item.paidMonths / item.totalMonths) * 100;
+      const badgeHtml = item.status === 'ชำระครบแล้ว'
+        ? `<span class="status-pill-done">${escapeHtmlText(item.status)}</span>`
+        : `<span class="status-pill-active">${escapeHtmlText(item.status)}</span>`;
+
+      let historyRows = '';
+      if (item.paymentHistory && item.paymentHistory.length > 0) {
+        item.paymentHistory.forEach(h => {
+          let slipLink = h.slipUrl ? `<a href="${h.slipUrl}" target="_blank"><img src="${h.slipUrl}" class="slip-thumb"></a>` : '<span class="text-muted">-</span>';
+          historyRows += `
+            <tr>
+              <td class="fw-bold text-nowrap">งวด ${h.month}</td>
+              <td class="text-nowrap">${formatCurrencyExact(h.amount)}</td>
+              <td class="text-nowrap fw-bold" style="color: var(--theme-dark);">${formatCurrencyExact(h.balanceAfter)}</td>
+              <td class="text-nowrap">${escapeHtmlText(h.date)}</td>
+              <td class="d-none d-sm-table-cell">${escapeHtmlText(h.note || '-')}</td>
+              <td class="text-center">${slipLink}</td>
+              <td class="text-center text-nowrap">
+                <button class="btn btn-sm bg-white p-1 me-1" style="border: 1px solid #CBD5E1; border-radius: 7px;" onclick="openEditPayModal(${item.rowId}, ${h.month}, ${h.amount}, '${escapeAttr(h.date)}', '${escapeAttr(h.note || '')}')" title="แก้ไขงวดนี้">
+                  <i class="fa-solid fa-pen-to-square text-secondary"></i>
+                </button>
+                <button class="btn btn-sm bg-white p-1" style="border: 1px solid #FECACA; border-radius: 7px;" onclick="deletePayment(${item.rowId}, ${h.month})" title="ลบงวดนี้">
+                  <i class="fa-solid fa-trash text-danger"></i>
+                </button>
+              </td>
+            </tr>
+          `;
+        });
+      } else {
+        historyRows = `<tr><td colspan="7" class="text-center text-muted py-3">ยังไม่มีประวัติการชำระ</td></tr>`;
+      }
+
+      const collapseId = `collapseHistory_${item.rowId}`;
+      const noteHtml = item.note
+        ? `<div class="sub-note-box"><i class="fa-regular fa-note-sticky me-1" style="color: var(--theme-main);"></i><strong>หมายเหตุ:</strong> ${escapeHtmlText(item.note)}</div>`
+        : '';
+      const channelHtml = buildPaymentChannelBoxHtml(item);
+
+      return `
+        <div class="inline-subdetail-panel">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+            <div class="d-flex align-items-center flex-wrap gap-2">
+              <span class="fw-bold" style="color: var(--theme-dark); font-size: 0.92rem;">รายละเอียดรายการ</span>
+              ${badgeHtml}
+            </div>
+            <div class="d-flex align-items-center gap-1">
+              ${item.status === 'กำลังผ่อน' ? `<button class="btn btn-sm btn-pay-theme" onclick="openPayModal(${item.rowId}, '${escapeAttr(item.name)}')"><i class="fa-solid fa-plus me-1"></i> จ่ายงวด</button>` : ''}
+              <button class="btn btn-sm btn-edit-item" onclick="openEditItemModal(${item.rowId}, '${escapeAttr(item.name)}', ${item.total}, ${item.totalMonths}, '${escapeAttr(item.note || '')}', '${escapeAttr(item.paymentInfo || '')}', '${escapeAttr(item.qrUrl || '')}')" title="แก้ไขชื่อ รายละเอียด เลขบัญชี หรือคิวอาร์โค้ด"><i class="fa-solid fa-pen-to-square text-secondary"></i></button>
+              <button class="btn btn-sm bg-white text-danger" style="border: 1px solid #FECACA; border-radius: 10px; padding: 6px 10px;" onclick="deleteItem(${item.rowId})" title="ลบทั้งรายการ"><i class="fa-solid fa-trash"></i></button>
+            </div>
+          </div>
+
+          ${noteHtml}
+          ${channelHtml}
+
+          <div class="row g-2 my-3">
+            <div class="col-4">
+              <div class="metric-box metric-total">
+                <div class="metric-caption">ยอดรวมทั้งหมด</div>
+                <div class="metric-amount">${formatCurrencyExact(item.total)}</div>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="metric-box metric-paid">
+                <div class="metric-caption">จ่ายไปแล้ว</div>
+                <div class="metric-amount">${formatCurrencyExact(item.paidAmount)}</div>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="metric-box metric-rem">
+                <div class="metric-caption">ยอดคงเหลือ</div>
+                <div class="metric-amount">${formatCurrencyExact(item.remainingAmount)}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <div class="d-flex justify-content-between small fw-semibold mb-1" style="color: var(--ink-sub);">
+              <span>ความคืบหน้า (${item.paidMonths}/${item.totalMonths} งวด)</span>
+              <span style="color: var(--theme-dark); font-weight: 700;">${progressPercent.toFixed(0)}%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width: ${progressPercent}%"></div>
+            </div>
+          </div>
+
+          <div class="d-grid">
+            <button class="btn btn-history-soft" type="button" data-bs-toggle="collapse" data-bs-target="#${collapseId}" aria-expanded="false" aria-controls="${collapseId}">
+              <i class="fa-solid fa-list-check me-1" style="color: var(--theme-main);"></i> ประวัติการผ่อน / ยอดคงเหลือ / สลิป
+            </button>
+          </div>
+
+          <div class="collapse" id="${collapseId}">
+            <div class="history-panel">
+              <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle mb-0">
+                  <thead style="background-color: var(--theme-soft); color: var(--theme-dark);">
+                    <tr>
+                      <th>งวด</th>
+                      <th>จ่าย</th>
+                      <th>คงเหลือ</th>
+                      <th>วันที่</th>
+                      <th class="d-none d-sm-table-cell">หมายเหตุ</th>
+                      <th class="text-center">สลิป</th>
+                      <th class="text-center">จัดการ</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${historyRows}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderActiveFrontpageSummary(items) {
+      const listEl = document.getElementById('active-frontpage-list');
+      const countEl = document.getElementById('active-frontpage-count');
+      if (!listEl || !countEl) return;
+
+      const list = Array.isArray(items) ? items : [];
+      countEl.innerText = list.length + ' รายการ';
+
+      if (list.length === 0) {
+        listEl.innerHTML = '<div class="text-center py-2 text-muted small">ไม่มีรายการที่กำลังผ่อนชำระ</div>';
+        return;
+      }
+
+      listEl.innerHTML = list.map(function(item) {
+        const isSelected = String(item.rowId) === String(selectedActiveRowId);
+        const pct = Math.min(100, Math.max(0, (item.paidMonths / item.totalMonths) * 100));
+        const subdetailHtml = isSelected ? buildInlineItemDetailHtml(item) : '';
+
+        return `
+          <div class="active-item-block ${isSelected ? 'selected' : ''}">
+            <div class="quick-active-row" onclick="selectActiveItem(${item.rowId})">
+              <div class="me-2" style="min-width: 0;">
+                <div class="fw-bold text-truncate" style="color: var(--ink-main); font-size: 0.96rem;">
+                  <i class="fa-solid fa-chevron-${isSelected ? 'up' : 'down'} me-1" style="font-size: 0.72rem; color: var(--theme-main);"></i>
+                  ${escapeHtmlText(item.name)}
+                </div>
+                <div class="small text-muted">
+                  งวด ${item.paidMonths}/${item.totalMonths} (${pct.toFixed(0)}%) · จ่ายแล้ว ${formatCurrencyExact(item.paidAmount)}
+                </div>
+              </div>
+              <div class="text-end flex-shrink-0">
+                <div class="small text-muted" style="font-size: 0.72rem;">ยอดคงเหลือ</div>
+                <div class="fw-extrabold" style="color: var(--theme-dark); font-size: 1rem;">
+                  ${formatCurrencyExact(item.remainingAmount)}
+                </div>
+              </div>
+            </div>
+            ${subdetailHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderDashboard() {
+      if (!globalData) return;
+
+      document.getElementById('sum-total').innerText = formatCurrencyExact(globalData.summary.totalDebt);
+      document.getElementById('sum-paid').innerText = formatCurrencyExact(globalData.summary.paidTotal);
+      document.getElementById('sum-remaining').innerText = formatCurrencyTwoDecimals(globalData.summary.remainingTotal);
+
+      let activeList = globalData.activeItems;
+      let completedList = globalData.completedItems;
+
+      if (currentFilter === 'paid') {
+        activeList = activeList.filter(item => item.paidAmount > 0);
+        completedList = completedList.filter(item => item.paidAmount > 0);
+      } else if (currentFilter === 'remaining') {
+        activeList = activeList.filter(item => item.remainingAmount > 0);
+        completedList = completedList.filter(item => item.remainingAmount > 0);
+      }
+
+      if (selectedActiveRowId !== null && !activeList.some(i => String(i.rowId) === String(selectedActiveRowId))) {
+        selectedActiveRowId = null;
+      }
+
+      renderActiveFrontpageSummary(activeList);
+
+      const completedContainer = document.getElementById('completed-items-container');
+      const completedTitle = document.getElementById('completed-section-title');
+      const completedCollapse = document.getElementById('collapseCompletedItems');
+      if (currentFilter !== 'all') {
+        completedTitle.style.display = 'none';
+        completedCollapse.style.display = 'none';
+      } else {
+        completedTitle.style.display = 'flex';
+        completedCollapse.style.display = '';
+        if (completedList.length === 0) {
+          completedContainer.innerHTML = `<div class="installment-card text-center py-3 text-muted">ยังไม่มีรายการที่ผ่อนครบแล้ว</div>`;
+        } else {
+          completedContainer.innerHTML = completedList.map(function(item) {
+            return `<div class="installment-card">${buildInlineItemDetailHtml(item)}</div>`;
+          }).join('');
+        }
+      }
+    }
+
+    function formatCurrencyExact(num) {
+      const parsed = parseMoneyValue(num);
+      return parsed.toLocaleString('th-TH', { minimumFractionDigits: 0, maximumFractionDigits: 20 }) + ' ฿';
+    }
+
+    function formatCurrencyTwoDecimals(num) {
+      const parsed = Math.round(parseMoneyValue(num) * 100) / 100;
+      return parsed.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ฿';
+    }
+
+    function readFileAsBase64(fileInput) {
+      return new Promise(function(resolve) {
+        if (!fileInput || !fileInput.files || fileInput.files.length === 0) {
+          resolve(null);
+          return;
+        }
+        const file = fileInput.files[0];
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          resolve({
+            base64: e.target.result.split(',')[1],
+            type: file.type,
+            name: file.name
+          });
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById('addForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const itemName = document.getElementById('name').value;
+      const paymentInfo = document.getElementById('addPaymentInfo').value;
+      const qrData = await readFileAsBase64(document.getElementById('addQrFile'));
+
+      const payload = {
+        name: itemName,
+        total: document.getElementById('total').value,
+        totalMonths: document.getElementById('totalMonths').value,
+        note: document.getElementById('note').value
+      };
+
+      callAppsScript('addInstallment', payload).then(function(createdRes) {
+        const newRowId = createdRes && createdRes.rowId ? createdRes.rowId : null;
+        const finishAdd = function() {
+          bootstrap.Modal.getInstance(document.getElementById('addModal')).hide();
+          document.getElementById('addForm').reset();
+          loadData(true);
+        };
+
+        if (newRowId && (paymentInfo.trim() || qrData)) {
+          callAppsScript('saveInstallmentPaymentChannel', {
+            rowId: newRowId,
+            paymentInfo: paymentInfo,
+            qrBase64: qrData ? qrData.base64 : null,
+            qrMimeType: qrData ? qrData.type : null,
+            qrFileName: qrData ? qrData.name : null,
+            itemName: itemName,
+            removeQr: false
+          }).then(finishAdd);
+        } else {
+          finishAdd();
+        }
+      });
+    });
+
+    function openEditItemModal(rowId, name, total, totalMonths, note, paymentInfo, qrUrl) {
+      document.getElementById('editItemRowId').value = rowId;
+      document.getElementById('editItemName').value = name;
+      document.getElementById('editItemTotal').value = total;
+      document.getElementById('editItemTotalMonths').value = totalMonths;
+      document.getElementById('editItemPaymentInfo').value = paymentInfo || '';
+      document.getElementById('editItemNote').value = note;
+      document.getElementById('editItemQrFile').value = '';
+      document.getElementById('editItemRemoveQr').checked = false;
+      document.getElementById('editItemExistingQrUrl').value = qrUrl || '';
+
+      const qrPreviewBox = document.getElementById('editItemCurrentQrPreview');
+      const qrPreviewImg = document.getElementById('editItemCurrentQrImg');
+      if (qrUrl) {
+        qrPreviewImg.src = qrUrl;
+        qrPreviewBox.classList.remove('d-none');
+        qrPreviewBox.classList.add('d-flex');
+      } else {
+        qrPreviewImg.src = '';
+        qrPreviewBox.classList.add('d-none');
+        qrPreviewBox.classList.remove('d-flex');
+      }
+
+      new bootstrap.Modal(document.getElementById('editItemModal')).show();
+    }
+
+    document.getElementById('editItemForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const rowId = document.getElementById('editItemRowId').value;
+      const name = document.getElementById('editItemName').value;
+      const total = document.getElementById('editItemTotal').value;
+      const totalMonths = document.getElementById('editItemTotalMonths').value;
+      const note = document.getElementById('editItemNote').value;
+      const paymentInfo = document.getElementById('editItemPaymentInfo').value;
+      const removeQr = document.getElementById('editItemRemoveQr').checked;
+      const qrData = await readFileAsBase64(document.getElementById('editItemQrFile'));
+
+      callAppsScript('updateInstallmentItem', {
+        rowId: rowId,
+        name: name,
+        total: total,
+        totalMonths: totalMonths,
+        note: note
+      }).then(function() {
+        return callAppsScript('saveInstallmentPaymentChannel', {
+          rowId: rowId,
+          paymentInfo: paymentInfo,
+          qrBase64: qrData ? qrData.base64 : null,
+          qrMimeType: qrData ? qrData.type : null,
+          qrFileName: qrData ? qrData.name : null,
+          itemName: name,
+          removeQr: removeQr
+        });
+      }).then(function() {
+        bootstrap.Modal.getInstance(document.getElementById('editItemModal')).hide();
+        loadData(false);
+      });
+    });
+
+    function openPayModal(rowId, name) {
+      document.getElementById('payRowId').value = rowId;
+      document.getElementById('payModalTitle').innerText = 'ชำระงวด: ' + name;
+      document.getElementById('payDate').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('payAmount').value = '';
+      document.getElementById('payNote').value = '';
+      document.getElementById('slipFile').value = '';
+      new bootstrap.Modal(document.getElementById('payModal')).show();
+    }
+
+    document.getElementById('payForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const rowId = document.getElementById('payRowId').value;
+      const amount = document.getElementById('payAmount').value;
+      const payDate = document.getElementById('payDate').value;
+      const payNote = document.getElementById('payNote').value;
+      const slipData = await readFileAsBase64(document.getElementById('slipFile'));
+
+      callAppsScript('payInstallmentCustom', {
+        rowId: rowId,
+        amount: amount,
+        payDate: payDate,
+        payNote: payNote,
+        base64Data: slipData ? slipData.base64 : null,
+        mimeType: slipData ? slipData.type : null,
+        fileName: slipData ? slipData.name : null
+      }).then(function() {
+        bootstrap.Modal.getInstance(document.getElementById('payModal')).hide();
+        loadData(false);
+      });
+    });
+
+    function openEditPayModal(rowId, monthIndex, amount, date, note) {
+      document.getElementById('editRowId').value = rowId;
+      document.getElementById('editMonthIndex').value = monthIndex;
+      document.getElementById('editPayAmount').value = amount;
+      document.getElementById('editPayDate').value = date;
+      document.getElementById('editPayNote').value = note === '-' ? '' : note;
+      document.getElementById('editSlipFile').value = '';
+      document.getElementById('editPayModalTitle').innerText = 'แก้ไขงวดที่ ' + monthIndex;
+      new bootstrap.Modal(document.getElementById('editPayModal')).show();
+    }
+
+    document.getElementById('editPayForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const rowId = document.getElementById('editRowId').value;
+      const monthIndex = document.getElementById('editMonthIndex').value;
+      const newAmount = document.getElementById('editPayAmount').value;
+      const newDate = document.getElementById('editPayDate').value;
+      const newNote = document.getElementById('editPayNote').value;
+      const slipData = await readFileAsBase64(document.getElementById('editSlipFile'));
+
+      callAppsScript('updatePaymentRecord', {
+        rowId: rowId,
+        monthIndex: monthIndex,
+        newAmount: newAmount,
+        newDate: newDate,
+        newNote: newNote,
+        base64Data: slipData ? slipData.base64 : null,
+        mimeType: slipData ? slipData.type : null,
+        fileName: slipData ? slipData.name : null
+      }).then(function() {
+        bootstrap.Modal.getInstance(document.getElementById('editPayModal')).hide();
+        loadData(false);
+      });
+    });
+
+    function deletePayment(rowId, monthIndex) {
+      if (confirm('คุณต้องการลบประวัติการจ่ายงวดที่ ' + monthIndex + ' นี้ใช่หรือไม่?')) {
+        callAppsScript('deletePaymentRecord', { rowId: rowId, monthIndex: monthIndex }).then(function() {
+          loadData(false);
+        });
+      }
+    }
+
+    function deleteItem(rowId) {
+      if (confirm('คุณต้องการลบรายการนี้ทั้งหมดใช่หรือไม่?')) {
+        callAppsScript('deleteInstallment', { rowId: rowId }).then(function() {
+          loadData(true);
+        });
+      }
+    }
+
+    const completedCollapseEl = document.getElementById('collapseCompletedItems');
+    if (completedCollapseEl) {
+      completedCollapseEl.addEventListener('shown.bs.collapse', function() { syncCollapseButton('toggleCompletedBtn', true); });
+      completedCollapseEl.addEventListener('hidden.bs.collapse', function() { syncCollapseButton('toggleCompletedBtn', false); });
+    }
+
+    window.addEventListener('scroll', syncHeroStuckState, { passive: true });
+
+    window.onload = function() {
+      initThemePreference();
+      setupPwa();
+      if (!isInsideAppsScript() && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        navigator.serviceWorker.register('./sw.js').catch(function() {});
+      }
+      syncHeroStuckState();
+      syncCollapseButton('toggleCompletedBtn', false);
+      loadData(true);
+    };
+  </script>
+
+  <!-- GAS Connection Settings Modal -->
+  <div class="modal fade" id="gasSettingsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg" style="border-radius: 20px;">
+        <div class="modal-header border-0 pb-0">
+          <h5 class="modal-title fw-bold">
+            <i class="fas fa-link me-2 text-primary"></i>เชื่อมต่อ Google Apps Script
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p class="text-muted small mb-3">
+            วาง URL ของ Google Apps Script Web App (ที่ Deploy แล้วลงท้ายด้วย <code>/exec</code>) เพื่อซิงค์ข้อมูลและแจ้งเตือน LINE ผ่านมือถือและ GitHub Pages
+          </p>
+          <div class="mb-3">
+            <label for="gasUrlInput" class="form-label fw-semibold small">Web App URL</label>
+            <input type="url" class="form-control" id="gasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" style="border-radius: 12px;">
+          </div>
+          <div id="gasConnStatus" class="mb-2"></div>
+        </div>
+        <div class="modal-footer border-0 pt-0">
+          <button type="button" class="btn btn-light rounded-pill px-3" data-bs-dismiss="modal">ปิด</button>
+          <button type="button" class="btn btn-primary rounded-pill px-4" onclick="saveAndTestGasUrl()">
+            <i class="fas fa-plug me-1"></i> ทดสอบและบันทึก
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <style>
+    .mobile-bottom-nav {
+      display: none;
+    }
+    @media (max-width: 767.98px) {
+      body {
+        padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
+      }
+      .mobile-bottom-nav {
+        display: flex;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 1030;
+        background: rgba(255, 255, 255, 0.94);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-top: 1px solid var(--border-soft, #DCE5E8);
+        padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+        justify-content: space-around;
+        align-items: center;
+        box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.06);
+      }
+      .mobile-nav-btn {
+        border: none;
+        background: transparent;
+        color: var(--ink-sub, #475569);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+        font-size: 11px;
+        font-weight: 600;
+        padding: 4px 10px;
+        border-radius: 12px;
+        transition: all 0.15s ease;
+      }
+      .mobile-nav-btn i {
+        font-size: 18px;
+      }
+      .mobile-nav-btn.primary-fab {
+        background: var(--theme-main, #235764);
+        color: #fff;
+        padding: 8px 16px;
+        border-radius: 999px;
+        box-shadow: 0 4px 12px rgba(17, 46, 54, 0.25);
+      }
+      .mobile-nav-btn:active {
+        transform: scale(0.95);
+      }
+    }
+  </style>
+  <nav class="mobile-bottom-nav" aria-label="เมนูหลักมือถือ">
+    <button type="button" class="mobile-nav-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+      <i class="fas fa-home"></i>
+      <span>หน้าหลัก</span>
+    </button>
+    <button type="button" class="mobile-nav-btn primary-fab" data-bs-toggle="modal" data-bs-target="#addModal">
+      <i class="fas fa-plus"></i>
+      <span>เพิ่มรายการ</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" onclick="loadData(true)">
+      <i class="fas fa-sync-alt"></i>
+      <span>รีเฟรช</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" onclick="openGasSettingsModal()">
+      <i class="fas fa-link"></i>
+      <span>เชื่อมต่อ</span>
+    </button>
+  </nav>
+</body>
+</html>
