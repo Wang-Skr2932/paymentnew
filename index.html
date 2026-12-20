@@ -996,6 +996,8 @@
       };
     }
 
+    // วาง URL ของ Google Apps Script Web App (/exec) ตรงนี้เพื่อให้ทุกเครื่องเชื่อมต่ออัตโนมัติทันที
+    const DEFAULT_GAS_WEBAPP_URL = '';
     const GAS_URL_STORAGE_KEY = 'INSTALLMENT_GAS_WEBAPP_URL';
 
     function isInsideAppsScript() {
@@ -1010,9 +1012,10 @@
           localStorage.setItem(GAS_URL_STORAGE_KEY, fromQuery.trim());
           return fromQuery.trim();
         }
-        return (localStorage.getItem(GAS_URL_STORAGE_KEY) || '').trim();
+        const saved = (localStorage.getItem(GAS_URL_STORAGE_KEY) || '').trim();
+        return saved || DEFAULT_GAS_WEBAPP_URL.trim();
       } catch (e) {
-        return '';
+        return DEFAULT_GAS_WEBAPP_URL.trim();
       }
     }
 
@@ -1030,6 +1033,12 @@
       const modalEl = document.getElementById('gasSettingsModal');
       if (modalEl && typeof bootstrap !== 'undefined') {
         bootstrap.Modal.getOrCreateInstance(modalEl).show();
+      } else {
+        const url = window.prompt('กรุณาวาง URL ของ Google Apps Script Web App (/exec):', getGasUrl());
+        if (url && url.trim()) {
+          setGasUrl(url.trim());
+          if (typeof loadData === 'function') loadData(true);
+        }
       }
     }
 
@@ -1836,6 +1845,29 @@
 
     window.addEventListener('scroll', syncHeroStuckState, { passive: true });
 
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', function(e) {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('mobileInstallNavBtn');
+      if (btn) btn.style.display = 'flex';
+    });
+
+    async function promptInstallApp() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        return;
+      }
+      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      if (isIos) {
+        alert('วิธีติดตั้งแอปบน iPhone/iPad:\n1. กดปุ่ม แชร์ (สี่เหลี่ยมมีลูกศรชี้ขึ้น) ด้านล่าง\n2. เลือก "เพิ่มไปยังหน้าจอโฮม" (Add to Home Screen)');
+      } else {
+        alert('วิธีติดตั้งแอปบนมือถือ:\nกดเมนู ⋮ มุมขวาบนของเบราว์เซอร์ แล้วเลือก "ติดตั้งแอป" หรือ "เพิ่มลงในหน้าจอหลัก"');
+      }
+    }
+
     window.onload = function() {
       initThemePreference();
       setupPwa();
@@ -1945,7 +1977,11 @@
       <i class="fas fa-sync-alt"></i>
       <span>รีเฟรช</span>
     </button>
-    <button type="button" class="mobile-nav-btn" onclick="openGasSettingsModal()">
+    <button type="button" class="mobile-nav-btn" id="mobileInstallNavBtn" onclick="promptInstallApp()">
+      <i class="fas fa-download"></i>
+      <span>ติดตั้งแอป</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-bs-toggle="modal" data-bs-target="#gasSettingsModal" onclick="openGasSettingsModal()">
       <i class="fas fa-link"></i>
       <span>เชื่อมต่อ</span>
     </button>
